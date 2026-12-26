@@ -1,0 +1,14 @@
+============================================================
+TAHAP 1 - WIRING
+============================================================
+
+No.  Komponen          Pin Komponen       Pin ESP32
+
+1    NTC               Output analog      GPIO 34
+2    Potensiometer     Pin tengah (SIG)   GPIO 32
+3    LCD I2C           SDA                GPIO 21
+4    LCD I2C           SCL                GPIO 22
+5    LED Merah         Anoda (+)          GPIO 33
+6    LED Kuning        Anoda (+)          GPIO 25
+7    LED Hijau         Anoda (+)          GPIO 26
+8    Buzzer            Positif (+)        GPIO 27

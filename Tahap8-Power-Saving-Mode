@@ -1,0 +1,61 @@
+============================================================
+TAHAP 8 - POWER SAVING MODE
+============================================================
+
+[DEKLARASI INTERVAL BARU]
+
+const unsigned long INTERVAL_LCD_LOW = 2000;
+
+
+============================================================
+MODIFIKASI FUNGSI updateLCD()
+============================================================
+
+void updateLCD() {
+
+    unsigned long interval = lowBattery ?
+                             INTERVAL_LCD_LOW :
+                             INTERVAL_LCD;
+
+    if (timer(timerLCD, interval)) {
+
+        if (lowBattery) {
+
+            lcd.setCursor(0, 0);
+            lcd.print("!! LOW BATTERY !!");
+
+            lcd.setCursor(0, 1);
+            lcd.print("V: ");
+            lcd.print(batteryVoltage, 2);
+            lcd.print(" V    ");
+
+        }
+
+        else {
+
+            lcd.setCursor(0, 0);
+            lcd.print("MONITOR SUHU   ");
+
+            lcd.setCursor(0, 1);
+            lcd.print("Temp: ");
+            lcd.print(temperature, 1);
+            lcd.print(" C   ");
+
+        }
+    }
+}
+
+
+============================================================
+MODIFIKASI FUNGSI controlTemperature()
+============================================================
+
+if (lowBattery) {
+
+    digitalWrite(LED_MERAH, LOW);
+    digitalWrite(LED_KUNING, LOW);
+    digitalWrite(LED_HIJAU, LOW);
+    digitalWrite(BUZZER, LOW);
+
+    return;
+}

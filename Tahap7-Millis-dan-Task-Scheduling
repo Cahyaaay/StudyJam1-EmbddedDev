@@ -1,0 +1,173 @@
+============================================================
+TAHAP 7 - MILLIS()
+============================================================
+
+[DEKLARASI INTERVAL]
+
+const unsigned long INTERVAL_BATTERY = 3000;
+const unsigned long INTERVAL_CONTROL = 500;
+const unsigned long INTERVAL_LCD = 1000;
+const unsigned long INTERVAL_SERIAL = 1000;
+
+
+[DEKLARASI TIMER]
+
+unsigned long timerBattery = 0;
+unsigned long timerControl = 0;
+unsigned long timerLCD = 0;
+unsigned long timerSerial = 0;
+
+
+[FUNGSI timer()]
+
+bool timer(unsigned long &previousTime, unsigned long interval) {
+
+    unsigned long currentTime = millis();
+
+    if (currentTime - previousTime >= interval) {
+
+        previousTime = currentTime;
+        return true;
+
+    }
+
+    return false;
+}
+
+
+[SETUP()]
+
+lastSampling = millis() - 100;
+
+
+============================================================
+MODIFIKASI FUNGSI readBattery()
+============================================================
+
+void readBattery() {
+
+    if (timer(timerBattery, INTERVAL_BATTERY)) {
+
+        int potensio = analogRead(PIN_POT);
+
+        batteryVoltage = (potensio / 4095.0) * BATTERY_MAX;
+
+        lowBattery = batteryVoltage < BATTERY_LOW;
+
+    }
+
+}
+
+
+============================================================
+MODIFIKASI FUNGSI controlTemperature()
+============================================================
+
+void controlTemperature() {
+
+    if (timer(timerControl, INTERVAL_CONTROL)) {
+
+        digitalWrite(LED_MERAH, LOW);
+        digitalWrite(LED_KUNING, LOW);
+        digitalWrite(LED_HIJAU, LOW);
+        digitalWrite(BUZZER, LOW);
+
+        if (temperature <= 30) {
+            digitalWrite(LED_MERAH, LOW);
+            digitalWrite(LED_KUNING, LOW);
+            digitalWrite(LED_HIJAU, HIGH);
+
+        }
+
+        else if (temperature < 40) {
+            digitalWrite(LED_MERAH, LOW);
+            digitalWrite(LED_KUNING, HIGH);
+            digitalWrite(LED_HIJAU, LOW);
+
+        }
+
+        else {
+            digitalWrite(LED_MERAH, HIGH);
+            digitalWrite(LED_KUNING, LOW);
+            digitalWrite(LED_HIJAU, LOW);
+            digitalWrite(BUZZER, HIGH);
+
+        }
+    }
+}
+
+
+============================================================
+MODIFIKASI FUNGSI updateLCD()
+============================================================
+
+void updateLCD() {
+
+    if (timer(timerLCD, INTERVAL_LCD)) {
+
+        if (lowBattery) {
+
+            lcd.setCursor(0, 0);
+            lcd.print("!! LOW BATTERY !!");
+
+            lcd.setCursor(0, 1);
+            lcd.print("V: ");
+            lcd.print(batteryVoltage, 2);
+            lcd.print(" V    ");
+
+        }
+
+        else {
+
+            lcd.setCursor(0, 0);
+            lcd.print("MONITOR SUHU   ");
+
+            lcd.setCursor(0, 1);
+            lcd.print("Temp: ");
+            lcd.print(temperature, 1);
+            lcd.print(" C   ");
+
+        }
+    }
+}
+
+
+============================================================
+FUNGSI taskSerial()
+============================================================
+
+void taskSerial() {
+
+    if (timer(timerSerial, INTERVAL_SERIAL)) {
+
+        Serial.print("Temperatur: ");
+
+        if (isnan(temperature)) {
+            Serial.println("Sensor Error");
+        } else {
+            Serial.print(temperature, 1);
+            Serial.println(" C");
+        }
+
+        Serial.print("Tegangan Baterai: ");
+        Serial.print(batteryVoltage, 2);
+        Serial.println(" V");
+
+    }
+
+}
+
+
+============================================================
+PERUBAHAN void loop()
+============================================================
+
+void loop() {
+
+    taskNTC();
+    readBattery();
+    controlTemperature();
+    updateLCD();
+    taskSerial();
+
+}

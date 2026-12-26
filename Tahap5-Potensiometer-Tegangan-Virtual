@@ -1,0 +1,40 @@
+============================================================
+TAHAP 5 - POTENSIOMETER SEBAGAI TEGANGAN VIRTUAL
+============================================================
+
+[DEKLARASI PIN DAN VARIABEL]
+
+#define PIN_POT 32
+
+const float BATTERY_MAX = 4.2;
+const float BATTERY_LOW = 3.3;
+
+float batteryVoltage = 0;
+bool lowBattery = false;
+
+
+[SETUP()]
+
+analogSetPinAttenuation(PIN_POT, ADC_11db);
+
+
+[FUNGSI readBattery()]
+
+void readBattery() {
+
+    int potensio = analogRead(PIN_POT);
+
+    batteryVoltage = (potensio / 4095.0) * BATTERY_MAX;
+
+    lowBattery = batteryVoltage < BATTERY_LOW;
+
+}
+
+
+[LOOP()]
+
+readBattery();
+
+Serial.print("Tegangan Baterai: ");
+Serial.print(batteryVoltage, 2);
+Serial.println(" V");

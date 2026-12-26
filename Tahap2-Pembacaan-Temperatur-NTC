@@ -1,0 +1,51 @@
+============================================================
+TAHAP 2 - PEMBACAAN TEMPERATUR NTC DAN AVERAGING
+============================================================
+
+[LIBRARY DAN DEKLARASI VARIABEL]
+
+#include <math.h>
+
+#define PIN_NTC 34
+
+const float BETA = 3950;
+const float R_NOMINAL = 10000.0;
+const float R_FIXED = 10000.0;
+
+
+[FUNGSI readTemperature()]
+
+float readTemperature() {
+
+    const float BETA = 3950; // should match the Beta Coefficient of the thermistor
+    int analogValue = analogRead(PIN_NTC);
+    float celsius = 1 / (log(1 / (4095. / analogValue - 1)) / BETA + 1.0 / 298.15) - 273.15;
+
+    return celsius;
+}
+
+
+[SETUP()]
+
+void setup() {
+
+    Serial.begin(115200);
+    analogReadResolution(12);
+    analogSetPinAttenuation(PIN_NTC, ADC_11db);
+
+}
+
+
+[LOOP()]
+
+void loop() {
+
+    temperature = readTemperature();
+
+    Serial.print("Temperatur: ");
+    Serial.print(temperature, 1);
+    Serial.println(" C");
+
+    delay(1000);
+
+}

@@ -1,0 +1,85 @@
+============================================================
+TAHAP 6 - PENGINGAT LOW BATTERY
+============================================================
+
+[FUNGSI updateLCD()]
+
+void updateLCD() {
+
+    if (lowBattery) {
+
+        lcd.setCursor(0, 0);
+        lcd.print("!! LOW BATTERY !!");
+
+        lcd.setCursor(0, 1);
+        lcd.print("V: ");
+        lcd.print(batteryVoltage, 2);
+        lcd.print(" V    ");
+
+    }
+
+    else {
+
+        lcd.setCursor(0, 0);
+        lcd.print("MONITOR SUHU   ");
+
+        lcd.setCursor(0, 1);
+        lcd.print("Temp: ");
+        lcd.print(temperature, 1);
+        lcd.print(" C   ");
+
+    }
+
+}
+
+
+[LOOP()]
+
+updateLCD();
+
+
+============================================================
+MOVING AVERAGE
+============================================================
+
+[DEKLARASI VARIABEL]
+
+#define WINDOW 10
+
+float buffer[WINDOW];
+int bufferIndex = 0;
+int jumlahData = 0;
+unsigned long lastSampling = 0;
+
+
+[FUNGSI MovingAverage()]
+
+float MovingAverage() {
+
+    if (millis() - lastSampling >= 100) {
+
+        lastSampling = millis();
+
+        buffer[bufferIndex] = readTemperature();
+
+        bufferIndex = (bufferIndex + 1) % WINDOW;
+
+        if (jumlahData < WINDOW) {
+            jumlahData++;
+        }
+    }
+
+    float total = 0;
+
+    for (int i = 0; i < jumlahData; i++) {
+        total += buffer[i];
+    }
+
+    return total / jumlahData;
+
+}
+
+
+[LOOP()]
+
+temperature = MovingAverage();

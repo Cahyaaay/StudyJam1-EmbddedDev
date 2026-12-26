@@ -1,0 +1,58 @@
+============================================================
+TAHAP 4 - BUZZER DAN LED
+============================================================
+
+[DEKLARASI PIN DAN VARIABEL]
+
+#define LED_MERAH 33
+#define LED_KUNING 25
+#define LED_HIJAU 26
+#define BUZZER 27
+
+float temperature;
+
+
+[SETUP()]
+
+pinMode(LED_MERAH, OUTPUT);
+pinMode(LED_KUNING, OUTPUT);
+pinMode(LED_HIJAU, OUTPUT);
+pinMode(BUZZER, OUTPUT);
+
+
+[FUNGSI controlTemperature()]
+
+void controlTemperature() {
+
+    digitalWrite(LED_MERAH, LOW);
+    digitalWrite(LED_KUNING, LOW);
+    digitalWrite(LED_HIJAU, LOW);
+    digitalWrite(BUZZER, LOW);
+
+    if (temperature <= 30) {
+        digitalWrite(LED_MERAH, LOW);
+        digitalWrite(LED_KUNING, LOW);
+        digitalWrite(LED_HIJAU, HIGH);
+
+    }
+
+    else if (temperature < 40) {
+        digitalWrite(LED_MERAH, LOW);
+        digitalWrite(LED_KUNING, HIGH);
+        digitalWrite(LED_HIJAU, LOW);
+
+    }
+
+    else {
+        digitalWrite(LED_MERAH, HIGH);
+        digitalWrite(LED_KUNING, LOW);
+        digitalWrite(LED_HIJAU, LOW);
+        digitalWrite(BUZZER, HIGH);
+
+    }
+}
+
+
+[LOOP()]
+
+controlTemperature();

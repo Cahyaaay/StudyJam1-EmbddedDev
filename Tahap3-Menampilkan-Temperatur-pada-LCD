@@ -1,0 +1,32 @@
+============================================================
+TAHAP 3 - MENAMPILKAN TEMPERATUR PADA LCD
+============================================================
+
+[LIBRARY DAN DEKLARASI LCD]
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+#define LCD_SDA 21
+#define LCD_SCL 22
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+
+[SETUP()]
+
+Wire.begin(LCD_SDA, LCD_SCL);
+
+lcd.init();
+lcd.backlight();
+
+lcd.setCursor(0, 0);
+lcd.print("MONITOR SUHU");
+
+
+[LOOP()]
+
+lcd.setCursor(0, 1);
+lcd.print("Temp: ");
+lcd.print(temperature, 1);
+lcd.print(" C  ");
